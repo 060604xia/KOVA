@@ -60,6 +60,13 @@ export function ModelSetupSection() {
     return () => window.removeEventListener("kova:model-mode", handleSwitch);
   }, []);
 
+  // Broadcast active mode changes back to TopNav compact bar
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("kova:model-mode-changed", { detail: { mode } })
+    );
+  }, [mode]);
+
   useEffect(() => {
     return () => {
       if (uploadedPreviewUrl) {
@@ -179,7 +186,7 @@ export function ModelSetupSection() {
     <section
       id="model-setup"
       aria-label="Reference Model Configuration"
-      className="w-full bg-white px-5 pt-28 pb-20 md:px-7 md:pt-32 md:pb-28"
+      className="w-full bg-white px-5 pt-24 pb-20 md:px-7 md:pt-28 md:pb-28"
     >
       <input
         ref={fileInputRef}

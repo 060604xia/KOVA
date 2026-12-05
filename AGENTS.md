@@ -48,5 +48,6 @@
 ---
 
 ## Development Rules for Agents
+- **Multi-Agent Workflow Skill (Mandatory)**: Whenever starting, planning, executing, verifying, or logging work in multi-agent collaboration or on an isolated feature/polish branch, ALL agents MUST read and strictly follow `.agents/skills/kova-branch-workflow/SKILL.md` (Step 0 baseline check, module boundaries & visual/code red lines, default Antigravity-advisor / Codex-executor role division unless explicitly overridden by the user, Step 1–5 sequential verification gates, and append-only per-module logs under `日志/<模块>日志.md`).
 - **Dev server**: `npm run dev` runs on `http://localhost:3000`. Do **not** run `npm run build` concurrently while `npm run dev` is active (it overwrites `.next/` and breaks the live dev server); use `npx tsc --noEmit` for live type checks or stop `next dev` before building.
 - **No secrets in repo**: Keep Clothsy API keys strictly in `.env.local` (ignored by `.gitignore`) and route API calls through server-side Next.js routes (`/api/try-on`).
