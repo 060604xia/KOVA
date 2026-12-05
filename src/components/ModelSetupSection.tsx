@@ -56,8 +56,30 @@ export function ModelSetupSection() {
         setMode(custom.detail.mode);
       }
     };
+    const handleLoadLook = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          body?: BodyTypeKey;
+          hair?: HairOptionKey;
+          hairColor?: HairColorKey;
+          lookTitle?: string;
+        }>
+      ).detail;
+      if (!detail) return;
+      setMode("presets");
+      if (detail.body) setSelectedBody(detail.body);
+      if (detail.hair) setSelectedHair(detail.hair);
+      if (detail.hairColor) setSelectedHairColor(detail.hairColor);
+      if (detail.lookTitle) {
+        setProceedNotice(`Loaded ${detail.lookTitle} — ready to enter studio.`);
+      }
+    };
     window.addEventListener("kova:model-mode", handleSwitch);
-    return () => window.removeEventListener("kova:model-mode", handleSwitch);
+    window.addEventListener("kova:load-look", handleLoadLook);
+    return () => {
+      window.removeEventListener("kova:model-mode", handleSwitch);
+      window.removeEventListener("kova:load-look", handleLoadLook);
+    };
   }, []);
 
   // Broadcast active mode changes back to TopNav compact bar
@@ -210,7 +232,11 @@ export function ModelSetupSection() {
 
             {/* Bold Architectural Uppercase Title + Right Spec (Fixed Min-Height to Prevent Jump) */}
             <div className="mt-3 flex min-h-[76px] items-baseline justify-between gap-4 md:min-h-[88px]">
-              <h2 className="font-sans text-[32px] leading-[1.02] font-bold tracking-[-0.035em] text-[#0A0A0A] uppercase md:text-[42px]">
+              <h2
+                id="model-setup-heading"
+                tabIndex={-1}
+                className="font-sans text-[32px] leading-[1.02] font-bold tracking-[-0.035em] text-[#0A0A0A] uppercase focus:outline-none md:text-[42px]"
+              >
                 {mode === "presets" ? (
                   <>
                     <span className="block whitespace-nowrap">
@@ -461,12 +487,26 @@ export function ModelSetupSection() {
             />
 
             {mode === "presets" ? (
-              <div className="relative z-10 aspect-[3/4] w-full max-w-[500px] overflow-hidden bg-[#F2F2F2]">
+              <div
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    stepPreset(-1);
+                  } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    stepPreset(1);
+                  }
+                }}
+                aria-label="Studio model portrait stage — use left or right arrow keys to switch body silhouette"
+                className="relative z-10 aspect-[3/4] w-full max-w-[500px] overflow-hidden bg-[#F2F2F2] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A]"
+              >
                 {hasRealAsset ? (
                   <img
+                    key={assetKey}
                     src={mainImageSrc}
                     alt={`${activePreset.label} studio model — ${activeHairLabel} / ${activeColorObj.label}`}
-                    className="h-full w-full object-cover object-top"
+                    className="h-full w-full object-cover object-top transition-opacity duration-200 ease-out"
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col justify-between p-6">

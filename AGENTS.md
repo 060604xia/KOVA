@@ -5,24 +5,28 @@
 
 - **UI Language**: 100% English UI copy (international portfolio & competition ready).
 - **Visual Direction**: Pure gallery monochrome (`#FFFFFF` canvas, `#0A0A0A` primary ink, `#E5E5E5` `1px` hairlines, zero drop shadows, zero heavy pills).
+- **Dynamic Contrast Rule (Carry Forward Across All Pages)**: Floating navigation (`TopNav`) and any future cross-surface editorial overlays on new pages/routes MUST preserve `text-white mix-blend-difference` so text dynamically inverts over both light (`#FFFFFF`) and dark media/sections. Never introduce accidental `isolation: isolate` or opaque wrappers that break blend-mode contrast on new pages.
 - **Typography**: `Newsreader` (editorial serif + italic) and `Inter` (`300–700`, architectural bold uppercase titles & clean UI sans), loaded via `next/font/google` in `src/app/layout.tsx`.
 - **Brand Mark**: Exact vector trace of `references/typography/kova-wordmark.jpg` in `src/components/KovaWordmark.tsx`.
 
 ---
 
 ## Key Repository Documents
-- `Project Blueprint v1_ KOVA.md` — Original 4-tier architecture, 100-call API quota strategy, and asset pipeline.
-- `KOVA 产品调研与提案.md` — Product research & 27 prioritized implementation proposals (mobile order, 2-step VTON gate, local upload pre-check, persistence).
-- `KOVA UI 视觉提案图册.html` — Visual reference atlas (serve separately if previewing; keep port `3000` for main UI).
+- `docs/README.md` — Master index for all repository docs, priority order, and logs.
+- `docs/architecture/Project Blueprint v1_ KOVA.md` — Original 4-tier architecture, 100-call API quota strategy, and asset pipeline.
+- `docs/product/KOVA 产品调研与提案.md` — Product research & 27 prioritized implementation proposals (mobile order, 2-step VTON gate, local upload pre-check, persistence).
+- `docs/product/KOVA UI 视觉提案图册.html` — Visual reference atlas (serve separately if previewing; keep port `3000` for main UI).
+- `docs/assets/KOVA-Muse模特生图提示词手册.md` — Ready-to-use Muse / GPT prompt playbook & 27-preset QA checklist for `public/images/models/`.
 - `references/` — Curated typography & editorial website references (`lemaire-homepage.jpg`, `spring-summer-2026-editorial-layout.jpg`, `unreality-check-index-layout.jpg`, `kova-wordmark.jpg`).
 
 ---
 
 ## Current Homepage Architecture (`src/app/page.tsx`)
-1. **Floating Top Navigation (`src/components/TopNav.tsx`)**
-   - `fixed inset-x-0 top-0 z-40` Lemaire-inspired 6-column minimal menu.
-   - Uses `text-white mix-blend-difference` (no background fill) so it renders crisp black over `#FFFFFF` and dynamically inverts to pure white over dark media.
-   - `MODELS` / `STUDIO` / `UPLOAD` / `TUTORIAL` smooth-scroll to their respective sections and toggle model input modes via the `kova:model-mode` window event.
+1. **Floating Top Navigation (`src/components/TopNav.tsx` + `src/components/TopNavColumn.tsx` + `src/data/navConfig.ts`)**
+   - `fixed inset-x-0 top-0 z-40` Lemaire-inspired 6-column minimal menu with 1:1 scroll-linked two-phase collapse (`y = 56..340px`) and a compact `148px` damped white hover curtain when collapsed.
+   - `KOVA` wordmark routes explicitly to `/` via Next.js `<Link href="/">` (smooth-scrolling to top when already on `/`).
+   - Uses `text-white mix-blend-difference` (no background fill when unhovered) so it renders crisp black over `#FFFFFF` and dynamically inverts to pure white over dark media.
+   - `STUDIO` / `MODELS` / `UPLOAD` / `TUTORIAL` / `ABOUT` / `VAULT` route or smooth-scroll to their respective sections and toggle model input modes or drawers via window events (`kova:model-mode`, `kova:open-vault`).
 2. **Global Smooth Scroll (`src/components/SmoothScrollProvider.tsx`)**
    - Lenis inertial scrolling (`lerp: 0.055`, `wheelMultiplier: 0.78`), respecting `prefers-reduced-motion`.
    - Keep `overflow-x: clip` (never `overflow-x: hidden`) on `html, body` in `src/app/globals.css` so `position: sticky` works reliably.

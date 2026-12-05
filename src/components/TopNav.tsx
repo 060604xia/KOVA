@@ -7,26 +7,28 @@ import React, {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { KovaWordmark } from "./KovaWordmark";
 import { TopNavColumn, TopNavUtilityColumn } from "./TopNavColumn";
 import type { ModelInputMode } from "@/data/modelPresets";
 import {
   MORPH_COLUMNS,
   type DrawerColumnId,
-  clamp01,
-  easeOutCubic,
+  applyNavTimeline,
   getScrollProgress,
-  smoothstep,
 } from "@/data/navConfig";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function TopNav() {
+  const pathname = usePathname();
   const [isParentMode, setIsParentMode] = useState(false);
   const [hoveredCol, setHoveredCol] = useState<DrawerColumnId | null>(null);
   const [pinnedCol, setPinnedCol] = useState<DrawerColumnId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [vaultCount, setVaultCount] = useState(0);
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -42,20 +44,14 @@ export function TopNav() {
   const isCurtainOpen = activeDrawerCol !== null;
   const isRightDrawerOpen = activeDrawerCol === "right";
 
-  // 1:1 scroll-linked 2-phase timeline p ∈ [0, 1] directly on GPU transforms:
-  // Phase 1 (0.00 -> 0.56): reverse-order line-by-line upward mask retraction
-  // Breath  (0.56 -> 0.63): empty beat (zero text overlap)
-  // Phase 2 (0.63 -> 1.00): parent labels rise into Row 1 with left-to-right wave
   const applyTimeline = useCallback((p: number) => {
-    const clamped = clamp01(p);
-    const reduced = reducedMotionRef.current;
-
-    if (headerRef.current) {
-      headerRef.current.dataset.navState =
-        clamped >= 0.85 ? "collapsed" : "expanded";
-    }
-
-    const nextParentMode = clamped >= 0.82;
+    const nextParentMode = applyNavTimeline(p, {
+      header: headerRef.current,
+      heroItems: heroItemRefs.current,
+      parentButtons: parentBtnRefs.current,
+      rightSearch: rightSearchRef.current,
+      reducedMotion: reducedMotionRef.current,
+    });
     if (nextParentMode !== parentModeRef.current) {
       parentModeRef.current = nextParentMode;
       setIsParentMode(nextParentMode);
@@ -63,49 +59,6 @@ export function TopNav() {
         setHoveredCol(null);
         setPinnedCol(null);
       }
-    }
-
-    MORPH_COLUMNS.forEach((col) => {
-      const n = col.items.length;
-      const itemNodes = heroItemRefs.current[col.id] ?? [];
-
-      for (let i = 0; i < n; i++) {
-        const node = itemNodes[i];
-        if (!node) continue;
-        const revIdx = n - 1 - i;
-        const start = revIdx * 0.085;
-        const end = start + 0.27;
-        const t = smoothstep((clamped - start) / (end - start));
-
-        node.style.transform = reduced
-          ? "translate3d(0, 0, 0)"
-          : `translate3d(0, ${(-t * 112).toFixed(2)}%, 0)`;
-        node.style.opacity = (1 - t).toFixed(3);
-        node.style.pointerEvents = clamped < 0.45 ? "auto" : "none";
-      }
-
-      const parentNode = parentBtnRefs.current[col.id];
-      if (parentNode) {
-        const pStart = 0.63 + col.waveOffset;
-        const pEnd = Math.min(1, pStart + 0.29);
-        const pt = easeOutCubic((clamped - pStart) / (pEnd - pStart));
-
-        parentNode.style.transform = reduced
-          ? "translate3d(0, 0, 0)"
-          : `translate3d(0, ${((1 - pt) * 108).toFixed(2)}%, 0)`;
-        parentNode.style.opacity = pt.toFixed(3);
-        parentNode.style.pointerEvents = clamped >= 0.82 ? "auto" : "none";
-      }
-    });
-
-    if (rightSearchRef.current) {
-      const rt = smoothstep((clamped - 0.06) / 0.36);
-      rightSearchRef.current.style.transform = reduced
-        ? "translate3d(0, 0, 0)"
-        : `translate3d(0, ${(-rt * 112).toFixed(2)}%, 0)`;
-      rightSearchRef.current.style.opacity = (1 - rt).toFixed(3);
-      rightSearchRef.current.style.pointerEvents =
-        clamped < 0.45 ? "auto" : "none";
     }
   }, []);
 
@@ -153,11 +106,18 @@ export function TopNav() {
       }
     };
 
+    const onVaultCount = (e: Event) => {
+      const count = (e as CustomEvent<{ count: number }>).detail?.count;
+      if (typeof count === "number") setVaultCount(count);
+    };
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("kova:vault-count", onVaultCount);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("kova:vault-count", onVaultCount);
     };
   }, []);
 
@@ -184,14 +144,31 @@ export function TopNav() {
     [closeDrawers]
   );
 
+  const openVault = useCallback(() => {
+    closeDrawers();
+    window.dispatchEvent(new CustomEvent("kova:open-vault"));
+  }, [closeDrawers]);
+
   const handleNavClick = useCallback(
     (label: string) => {
       if (label === "MODELS" || label === "STUDIO") {
         scrollToModelSetup("presets");
+      } else if (label === "LOOKBOOK") {
+        closeDrawers();
+        document.getElementById("curated-looks")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       } else if (label === "UPLOAD") {
         scrollToModelSetup("upload");
       } else if (label === "TUTORIAL") {
         scrollToTop();
+      } else if (label === "ABOUT") {
+        closeDrawers();
+        document.getElementById("privacy-notice")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       } else {
         closeDrawers();
       }
@@ -228,19 +205,23 @@ export function TopNav() {
         className="pointer-events-none fixed inset-x-0 top-0 z-40 px-5 pt-4 pb-4 text-white mix-blend-difference md:px-7 md:pt-5"
       >
         <div className="grid grid-cols-2 items-start gap-y-4 md:grid-cols-6">
-          {/* Column 1: KOVA Wordmark */}
+          {/* Column 1: KOVA Wordmark -> Home Route (/) */}
           <div className="flex items-start">
-            <a
-              href="#"
+            <Link
+              href="/"
               onClick={(e) => {
-                e.preventDefault();
-                scrollToTop();
+                closeDrawers();
+                if (pathname === "/") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
               }}
               className="pointer-events-auto inline-flex text-white transition-opacity hover:opacity-60 focus:outline-none focus-visible:opacity-60"
-              aria-label="KOVA"
+              aria-label="KOVA — Home"
+              title="Home"
             >
               <KovaWordmark className="h-[24px] w-auto md:h-[26px]" />
-            </a>
+            </Link>
           </div>
 
           {/* Columns 2–5: Unified Morphing Columns */}
@@ -268,15 +249,14 @@ export function TopNav() {
             />
           ))}
 
-          {/* Column 6: VAULT (0) & SEARCH */}
+          {/* Column 6: VAULT & SEARCH */}
           <TopNavUtilityColumn
+            vaultCount={vaultCount}
             isParentMode={isParentMode}
             isDrawerOpen={isRightDrawerOpen}
             mobileMenuOpen={mobileMenuOpen}
             onHover={() => setHoveredCol("right")}
-            onTogglePin={() =>
-              setPinnedCol((prev) => (prev === "right" ? null : "right"))
-            }
+            onOpenVault={openVault}
             onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
             onSelect={handleNavClick}
             registerHeroSearch={(el) => {

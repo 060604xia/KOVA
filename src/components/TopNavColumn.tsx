@@ -121,22 +121,24 @@ export function TopNavColumn({
 }
 
 interface TopNavUtilityColumnProps {
+  vaultCount: number;
   isParentMode: boolean;
   isDrawerOpen: boolean;
   mobileMenuOpen: boolean;
   onHover: () => void;
-  onTogglePin: () => void;
+  onOpenVault: () => void;
   onToggleMobileMenu: () => void;
   onSelect: (label: string) => void;
   registerHeroSearch: (el: HTMLButtonElement | null) => void;
 }
 
 export function TopNavUtilityColumn({
+  vaultCount,
   isParentMode,
   isDrawerOpen,
   mobileMenuOpen,
   onHover,
-  onTogglePin,
+  onOpenVault,
   onToggleMobileMenu,
   onSelect,
   registerHeroSearch,
@@ -154,12 +156,10 @@ export function TopNavUtilityColumn({
         <div className="pointer-events-auto flex items-center gap-3.5">
           <button
             type="button"
-            onClick={() => {
-              if (isParentMode) onTogglePin();
-            }}
+            onClick={onOpenVault}
             className="h-[16px] text-right text-[10px] leading-[16px] tracking-[0.08em] text-white uppercase transition-opacity hover:opacity-55 focus:outline-none"
           >
-            VAULT (0)
+            VAULT ({vaultCount})
           </button>
           <button
             type="button"

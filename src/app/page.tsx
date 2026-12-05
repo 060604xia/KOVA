@@ -2,13 +2,17 @@ import React from "react";
 import { TopNav } from "@/components/TopNav";
 import { HeroVideoStage } from "@/components/HeroVideoStage";
 import { ModelSetupSection } from "@/components/ModelSetupSection";
+import { CuratedLooksSection } from "@/components/CuratedLooksSection";
 import { StatementParallax } from "@/components/StatementParallax";
+import { SiteFooter } from "@/components/SiteFooter";
+import { HomeVaultHost } from "@/components/HomeVaultHost";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A]">
       {/* Fixed Floating Multi-Column Menu with Dynamic Difference Blend */}
       <TopNav />
+      <HomeVaultHost />
 
       <main className="relative w-full">
         {/* Layer 1 (Sticky Base): Video drifts upward behind transparent top menu at 0.32x */}
@@ -16,17 +20,17 @@ export default function HomePage() {
 
         {/* Layer 2 (1.0x Sliding Curtain Sheet): Clean flat edge, no drop shadow */}
         <div className="relative z-10 w-full bg-white">
-          {/* Reference Model Configuration & Local Photo Upload */}
+          {/* Screen 2: Reference Model Configuration & Local Photo Upload */}
           <ModelSetupSection />
 
-          {/* Quiet White Breathing Room Before Closing Statement */}
-          <div className="h-16 w-full bg-white md:h-24" />
+          {/* Screen 3: Asymmetric Curated Complete Looks + 1px Recipe Table */}
+          <CuratedLooksSection />
 
-          {/* Closing Section: Parallax Window AI Styling & Privacy Statement */}
+          {/* Screen 4: Parallax Privacy by Design Philosophy Statement */}
           <StatementParallax />
 
-          {/* Bottom White Breathing Space */}
-          <div className="h-32 w-full bg-white md:h-40" />
+          {/* Quiet Editorial Book Colophon Footer */}
+          <SiteFooter />
         </div>
       </main>
     </div>

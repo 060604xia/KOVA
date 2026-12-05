@@ -6,7 +6,7 @@
 
 ## 当前原型与调研依据
 
-首页已有固定导航、静音循环影片和下方留白。桌面导航里的 `STUDIO` 目前是没有点击行为的按钮，在手机断点隐藏。仓库里已有试穿台、选品和 Vault 抽屉的线框组件，当前首页尚未接入。目录卡片的选中和缓存标记、Vault 的样例记录目前都是静态示意。以下建议基于源码和公开资料，验收数字是首轮目标。 [首页入口](src/app/page.tsx) · [导航](src/components/TopNav.tsx) · [试穿台](src/components/ModelStage.tsx) · [目录](src/components/CatalogPanel.tsx) · [Vault](src/components/VaultDrawer.tsx) · [项目蓝图](Project%20Blueprint%20v1_%20KOVA.md)
+首页已有固定导航、静音循环影片和下方留白。桌面导航里的 `STUDIO` 目前是没有点击行为的按钮，在手机断点隐藏。仓库里已有试穿台、选品和 Vault 抽屉的线框组件，当前首页尚未接入。目录卡片的选中和缓存标记、Vault 的样例记录目前都是静态示意。以下建议基于源码和公开资料，验收数字是首轮目标。 [首页入口](../../src/app/page.tsx) · [导航](../../src/components/TopNav.tsx) · [试穿台](../../src/components/ModelStage.tsx) · [目录](../../src/components/CatalogPanel.tsx) · [Vault](../../src/components/VaultDrawer.tsx) · [项目蓝图](../architecture/Project%20Blueprint%20v1_%20KOVA.md)
 
 - **试穿决策与体型。** Google 把试穿动作放到商品旁，早期也支持从不同模特中选择。Zhang 等人的服装摄影研究涵盖 11 项研究，其中第 7 项直接测试让用户选择参考模特。这个证据支持把模特缩略照做成可见选项，KOVA 的使用效果需要单独测。 [Google Shopping](https://blog.google/products-and-platforms/products/shopping/google-shopping-ai-mode-virtual-try-on-update/) · [Zhang 等人的研究](https://link.springer.com/article/10.1007/s11747-024-01034-9)
 - **上身图和商品资料各有作用。** Baymard 的服装可用性测试发现，用户会用上身图判断比例，也会用原商品图看细节。Google 将试穿图定位为近似的视觉预览，尺码回到商品资料核对。 [Baymard 服装图像研究](https://baymard.com/research-articles/human-model) · [Google 试穿帮助](https://support.google.com/googleshopping/answer/16253678?hl=en)
@@ -31,7 +31,7 @@
 ### 01 把首图接到真实试衣间
 **首版 · 小 · 0 点。** 在现有影片下缘、移动端无需先打开导航也能找到的位置，放一个 `Start fitting`，在明暗画面上都保持可读。桌面 `STUDIO` 和它进入同一个工作区，锚点滚动后把键盘焦点移到工作区标题。落地时给一件可试的衣服，用户可以直接开始。
 
-**怎么验证** 手机和桌面都能从首屏到同一个试穿台，5 位新用户至少 4 位能在 30 秒内不经提示找到第一件可试衣服。首屏功能文字按 4.5:1 抽查。 [当前首页](src/app/page.tsx) · [Google 商品试穿入口](https://blog.google/products-and-platforms/products/shopping/google-shopping-ai-mode-virtual-try-on-update/) · [W3C 文字对比](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+**怎么验证** 手机和桌面都能从首屏到同一个试穿台，5 位新用户至少 4 位能在 30 秒内不经提示找到第一件可试衣服。首屏功能文字按 4.5:1 抽查。 [当前首页](../../src/app/page.tsx) · [Google 商品试穿入口](https://blog.google/products-and-platforms/products/shopping/google-shopping-ai-mode-virtual-try-on-update/) · [W3C 文字对比](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 ### 02 让用户能暂停教程影片
 **首版 · 小 · 0 点。** 给当前循环影片加一个可键盘操作的 `Pause` / `Play` 控件。系统启用减少动态效果时，初始停留在同素材静帧，用户可以主动播放。
@@ -46,24 +46,24 @@
 ### 04 给弱网一个可立即显示的首帧
 **紧接首版 · 小 · 0 点。** 当前教程 MP4 约 1.42 MB，且源码未配 `poster`。从同一素材选一帧能看明白动作的图做海报帧。用实际网络记录决定是否需转码或增加移动端轻量版。试穿入口与海报帧无需等待视频解码。
 
-**怎么验证** 固定网络条件对比有无海报帧的冷启动，记录首个有效画面和主按钮可用时间。手动阻断 MP4 后，两者仍可用。 [当前影片](public/videos/tutorial.mp4) · [web.dev 视频性能](https://web.dev/learn/performance/video-performance)
+**怎么验证** 固定网络条件对比有无海报帧的冷启动，记录首个有效画面和主按钮可用时间。手动阻断 MP4 后，两者仍可用。 [当前影片](../../public/videos/tutorial.mp4) · [web.dev 视频性能](https://web.dev/learn/performance/video-performance)
 
 ### 05 让两套精选穿搭成为可编辑入口
 **随后 · 中 · 加载 0 点，需预制已验收的结果。** 在工作区旁用细横线和全身图列两套差异明显的示例，例如府绸方版衬衫加宽腿裤、垂坠罩衫加直筒长裙。每套 `Try this look` 加载同一套模特、选款与结果，让用户只换其中一件就能继续。
 
-**怎么验证** 两个入口都能恢复对应配方。让 5 人任选一套，观察成功换一件的人数与卡住的位置。 [KOVA 现有编辑目录参考](references/website/unreality-check-index-layout.jpg) · [Baymard 搭配图入口研究](https://baymard.com/research-articles/inspirational-product-images-links)
+**怎么验证** 两个入口都能恢复对应配方。让 5 人任选一套，观察成功换一件的人数与卡住的位置。 [KOVA 现有编辑目录参考](../../references/website/unreality-check-index-layout.jpg) · [Baymard 搭配图入口研究](https://baymard.com/research-articles/inspirational-product-images-links)
 
 ## 选衣与搭配
 
 ### 06 首批下装用轮廓差异明显的样片
 **紧接首版 · 中 · 浏览 0 点。** 首批下装优先做宽腿长裤、直筒长裙、弧形牛仔裤、百慕大短裤。用统一机位、背景和取景比例，让长短、裤腿和裙型直接可比。缩略图下面用平实名称，版型和正式名称可以同屏保留。
 
-**怎么验证** 遮住标题，5 人至少 4 人能从四张缩略图指出宽腿裤和短裤。 [现有四种版型](src/data/wireframeData.ts) · [Baymard 缩略图研究](https://baymard.com/research-articles/secondary-hover-information)
+**怎么验证** 遮住标题，5 人至少 4 人能从四张缩略图指出宽腿裤和短裤。 [现有四种版型](../../src/data/wireframeData.ts) · [Baymard 缩略图研究](https://baymard.com/research-articles/secondary-hover-information)
 
 ### 07 把卡片上的试穿动作做成真动作
 **首版 · 小 · 缓存命中 0 点，未命中的成功单件 1 点。** 在卡片上放可聚焦的 `Try on` 按钮，给用户明确的试穿动作。用真实状态标记当前款。已验证且可生成的服装才显示可用的生成动作，未验证款可浏览详情。技术性的 `CACHED` 由面向用户的 `Ready to view` 等可用状态替代。
 
-**怎么验证** 只用键盘从任一可试卡片发起，结果与当前模特和该款一致。刷新后默认卡不会被误标成已试穿。 [现有目录卡片](src/components/CatalogPanel.tsx) · [Google 商品试穿徽标](https://blog.google/products-and-platforms/products/shopping/virtual-try-on-dresses/)
+**怎么验证** 只用键盘从任一可试卡片发起，结果与当前模特和该款一致。刷新后默认卡不会被误标成已试穿。 [现有目录卡片](../../src/components/CatalogPanel.tsx) · [Google 商品试穿徽标](https://blog.google/products-and-platforms/products/shopping/virtual-try-on-dresses/)
 
 ### 08 用同条件的全身缩略卡选模特
 **紧接首版 · 中 · 切换选择 0 点，生成按实际结果计。** 给至少两个预设拍出同姿势、同画幅、同基础衣着的全身图，默认可直接用其中一个。给图片和读屏用可辨识的中性标识，发型与姿势放入后续选项。
@@ -73,7 +73,7 @@
 ### 09 让穿搭槽位解释当前结果
 **首版 · 中 · 改选和恢复 0 点。** 把目录底部写死的 Recipe 改成实际的上衣、下装和配饰，区分待试、生成中、已出图。用户换新下装时，旧结果保留并明确显示它对应的上一套。提供一次撤销来恢复上一个已有结果。
 
-**怎么验证** 先生成 A，改选 B 再撤回，画面和选款回到 A，且撤销没有新试穿请求。 [现有 Recipe 栏](src/components/CatalogPanel.tsx) · [Nielsen 用户控制原则](https://www.nngroup.com/articles/ten-usability-heuristics/)
+**怎么验证** 先生成 A，改选 B 再撤回，画面和选款回到 A，且撤销没有新试穿请求。 [现有 Recipe 栏](../../src/components/CatalogPanel.tsx) · [Nielsen 用户控制原则](https://www.nngroup.com/articles/ten-usability-heuristics/)
 
 ### 10 上衣出图后只推荐一个下一步
 **随后 · 小 · 显示建议 0 点，试穿按实际结果计。** 第一件试好后，给一条策划好的搭配建议，例如 `Add wide-leg trousers`，附一句为什么比例合适。点击填入下装槽，用户可再确认试穿。
@@ -83,7 +83,7 @@
 ### 11 把配饰做成可辨认的搭配选件
 **随后 · 中 · 0 点。** 让头饰、腕表、珠宝和鞋履能加入配方，在结果旁用独立静物图注明 `Styled with`。小件静物难判比例时补一张授权的佩戴尺度参考，例如同一只表上手。
 
-**怎么验证** 选中腕表后配方里能找到它，5 人至少 4 人能区分主试穿图里实际渲染的服装和旁边建议搭配的配饰。 [现有配饰槽](src/components/ModelStage.tsx) · [Baymard 佩戴图研究](https://baymard.com/research-articles/human-model)
+**怎么验证** 选中腕表后配方里能找到它，5 人至少 4 人能区分主试穿图里实际渲染的服装和旁边建议搭配的配饰。 [现有配饰槽](../../src/components/ModelStage.tsx) · [Baymard 佩戴图研究](https://baymard.com/research-articles/human-model)
 
 ## 结果可信度与个人照片
 
@@ -149,7 +149,7 @@
 ### 23 保存一张可以重开的穿搭配方
 **首版 · 中 · 保存和重开 0 点。** 从结果点击 `Save look`，在已有 Vault 抽屉显示真实缩略图和预设、上下装、配饰，导航数量跟随实际记录。首版支持有稳定图片引用的预设结果，将配方保存在浏览器本地。以主单品生成默认名称，同一个结果快照重复点击只占一条。
 
-**怎么验证** 第一次保存前后计数从 0 到 1，刷新后一键重开得到同样的选件和结果，不触发生成。 [当前 Vault 抽屉](src/components/VaultDrawer.tsx) · [Google Photos 的穿搭保存流程](https://support.google.com/photos/answer/17125315?hl=en)
+**怎么验证** 第一次保存前后计数从 0 到 1，刷新后一键重开得到同样的选件和结果，不触发生成。 [当前 Vault 抽屉](../../src/components/VaultDrawer.tsx) · [Google Photos 的穿搭保存流程](https://support.google.com/photos/answer/17125315?hl=en)
 
 ### 24 恢复一套未保存的选衣进度
 **随后 · 小 · 0 点。** 在试衣间入口给返回用户一条 `Continue last look`。只恢复最近一套未保存的预设、选件和待生成状态。用户可以放弃草稿。

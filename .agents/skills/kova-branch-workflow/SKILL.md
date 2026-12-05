@@ -17,16 +17,17 @@ description: >-
 
 1. 检查当前分支、`HEAD`、`git log --oneline -n 5` 与 `git status`（若当前目录尚未初始化 Git 仓库，须明确说明并核查本地未提交改动）；确认工作区干净或仅含本模块预期改动。若发现非本工位的未提交改动，严禁触碰、严禁提交，立即停下报告。
 2. 按冲突裁决优先级核对基线文档：
-   **用户最新裁决 > `AGENTS.md` > `KOVA 产品调研与提案.md` > `Project Blueprint v1_ KOVA.md` > `KOVA UI 视觉提案图册.html` > 其他旧文档**。
+   **用户最新裁决 > `AGENTS.md` > `docs/product/KOVA 产品调研与提案.md` > `docs/architecture/Project Blueprint v1_ KOVA.md` > `docs/product/KOVA UI 视觉提案图册.html` > 其他旧文档**。
 3. 明确本工位「允许修改范围」与「严禁触碰范围」；发现规范冲突或必须修改跨工位公共文件时，先停下请用户裁决，不得擅自修改。
 
 ## 二、文件边界与硬红线
 
 - **严格模块隔离**：只改本分支/工位负责的页面、组件、样式、局部数据配置与测试，严禁顺手改其他并行模块（如试穿台、目录面板、Vault 抽屉、API 路由等非本工位文件）。
-- **只读红线文件（严禁擅自触碰）**：`Project Blueprint v1_ KOVA.md`、`KOVA 产品调研与提案.md`、`KOVA UI 视觉提案图册.html`、`src/app/layout.tsx`（字体与根布局）、`src/app/globals.css` 根设计变量区块（如需临时模块样式变量，仅允许在文件末尾追加独立模块注释区块，严禁修改上半区已有变量）。
+- **只读红线文件（严禁擅自触碰）**：`docs/architecture/Project Blueprint v1_ KOVA.md`、`docs/product/KOVA 产品调研与提案.md`、`docs/product/KOVA UI 视觉提案图册.html`、`src/app/layout.tsx`（字体与根布局）、`src/app/globals.css` 根设计变量区块（如需临时模块样式变量，仅允许在文件末尾追加独立模块注释区块，严禁修改上半区已有变量）。
 - **KOVA 视觉与排版铁律**：
   - 100% 英文 UI 文案；严格黑白灰画廊极简色系（`#FFFFFF` 画布、`#0A0A0A` 主墨、`#525252`/`#8A8A8A` 次级灰、`#E5E5E5` `1px` 细线），严禁彩色状态灯、投影（drop shadow）与厚重胶囊按钮；
   - 字体严格使用 `Newsreader`（编辑衬线与斜体）与 `Inter`（300–700 无衬线）；正文字号 ≥ `12px`，极简画廊微标/导航索引维持现有 `10px` 大写宽字距规范，严禁出现 `< 10px` 不可读正文；
+  - **顶栏与跨明暗动态反色沿用铁律**：顶栏菜单及后续所有新页面/新区块的悬浮导航与跨明暗叠层文字，必须持续沿用 `text-white mix-blend-difference` 动态反色机制（确保碰到白底变黑、碰到暗底/同色媒体自动反白清晰可读）；任何新页面或外层容器严禁私自添加 `isolation: isolate`、全屏遮挡实底或破坏混合上下文的包装，每次新建页面/区块均须在明暗两类背景上实测反色生效；
   - 布局位置、高度与设计间距须为整数 px（仅纯文本自然宽度豁免亚像素）；`html, body` 保持 `overflow-x: clip`（严禁改为 `overflow-x: hidden`，避免破坏 `position: sticky`）。
 - **代码与数据铁律**：
   - 单文件（`.tsx` / `.ts`）≤ **300 行**；严禁 `any`；
@@ -64,7 +65,7 @@ description: >-
 
 - **负责范围**：<涉及页面、组件、数据配置与样式清单>
 - **工作分支 / 工位**：`<branch>`（`<worktree path or workspace>`）
-- **基线依据**：`AGENTS.md`、`KOVA 产品调研与提案.md`、`Project Blueprint v1_ KOVA.md`
+- **基线依据**：`AGENTS.md`、`docs/product/KOVA 产品调研与提案.md`、`docs/architecture/Project Blueprint v1_ KOVA.md`
 - **记录规则**：
   1. 本文件**仅记录<模块名>相关改动**，严禁写入其他模块内容；严禁擅自修改只读基线文档与根样式变量。
   2. **每一轮修改（包括用户后续提出的每一处微调）** 都必须按时间顺次在本文件末尾追加一条完整记录，方便用户独立归档与多 Agent 回看。
