@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  --bg-canvas: #ffffff;
+  --ink-primary: #0a0a0a;
+  --ink-secondary: #525252;
+  --ink-muted: #8a8a8a;
+  --hairline: #e5e5e5;
+  --hairline-strong: #0a0a0a;
+  --wire-surface: #f7f7f7;
+  --wire-surface-alt: #fafafa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Subtle architectural wireframe block */
+.wire-frame {
+  background-color: var(--wire-surface);
+  border: 1px solid var(--hairline);
+}
+
+/* Restrained editorial scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0a0a0a;
+}
