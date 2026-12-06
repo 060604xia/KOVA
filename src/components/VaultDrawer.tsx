@@ -99,7 +99,7 @@ export function VaultDrawer({
             </div>
 
             {/* 1px Horizontal Ruled Index Rows */}
-            <div className="flex-1 overflow-y-auto">
+            <div data-lenis-prevent className="flex-1 overflow-y-auto">
               <div className="divide-y divide-[#E5E5E5] border-b border-[#E5E5E5]">
                 {entries.map((entry) => {
                   const isSelected = entry.id === activeEntry.id;

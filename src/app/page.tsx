@@ -3,7 +3,6 @@ import { TopNav } from "@/components/TopNav";
 import { HeroVideoStage } from "@/components/HeroVideoStage";
 import { ModelSetupSection } from "@/components/ModelSetupSection";
 import { CuratedLooksSection } from "@/components/CuratedLooksSection";
-import { StatementParallax } from "@/components/StatementParallax";
 import { SiteFooter } from "@/components/SiteFooter";
 import { HomeVaultHost } from "@/components/HomeVaultHost";
 
@@ -23,13 +22,13 @@ export default function HomePage() {
           {/* Screen 2: Reference Model Configuration & Local Photo Upload */}
           <ModelSetupSection />
 
-          {/* Screen 3: Asymmetric Curated Complete Looks + 1px Recipe Table */}
+          {/* Screen 3: Full-Bleed 50/50 Editorial Lookbook Checkerboard */}
           <CuratedLooksSection />
 
-          {/* Screen 4: Parallax Privacy by Design Philosophy Statement */}
-          <StatementParallax />
+          {/* Quiet White Breathing Room Before Colophon */}
+          <div className="h-16 w-full bg-white md:h-24" />
 
-          {/* Quiet Editorial Book Colophon Footer */}
+          {/* Quiet Editorial Book Colophon Footer (Hosts Fit & Privacy Modal) */}
           <SiteFooter />
         </div>
       </main>

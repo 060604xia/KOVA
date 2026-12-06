@@ -7,71 +7,92 @@ import type {
 export interface CuratedLook {
   id: string;
   index: string;
+  imageSide: "left" | "right";
+  category: "outerwear" | "tops" | "accessories";
   seasonTag: string;
   title: string;
-  subtitle: string;
+  editorialCopy: string;
+  ctaLabel: string;
   model: {
     body: BodyTypeKey;
     hair: HairOptionKey;
     hairColor: HairColorKey;
     label: string;
   };
-  recipe: {
-    top: string;
-    bottom: string;
-    accents: string;
-  };
+  mediaType: "image" | "video-still";
   assetKey: string;
   assetPath: string;
 }
 
 /**
- * Register verified pre-rendered lookbook images here once dropped into
- * public/images/looks/<assetKey>.jpg to render real photography with zero 404s.
+ * Register available editorial lookbook images under public/images/editorial/
+ * to avoid 404 requests. Replace images anytime with Muse/ComfyUI renders.
  */
-export const AVAILABLE_LOOK_ASSETS = new Set<string>([]);
+export const AVAILABLE_LOOK_ASSETS = new Set<string>([
+  "look-01-outerwear",
+  "look-02-layering",
+  "look-03-trench",
+]);
 
 export const CURATED_LOOKS: CuratedLook[] = [
   {
     id: "look-01",
     index: "01",
-    seasonTag: "ARCHITECTURAL DAYWEAR · 2-STEP CHAIN",
-    title: "Poplin Box Shirt & Wide Wool Trouser",
-    subtitle:
-      "Crisp concealed-placket shirting balanced against high-rise dry wool volume for clean vertical drape.",
+    imageSide: "left",
+    category: "outerwear",
+    seasonTag: "LOOK 01 · RAW DENIM & OUTERWEAR",
+    title: "Structured Indigo Workwear & Leather",
+    editorialCopy:
+      "Heavyweight raw Japanese indigo cut with an architectural shoulder line and contrast topstitching, worn over curved-leg selvedge denim and finished with matte black leather gloves.",
+    ctaLabel: "SHOP & TRY OUTERWEAR →",
     model: {
       body: "slim",
       hair: "slick",
       hairColor: "black",
       label: "SLIM · SLICK · JET BLACK",
     },
-    recipe: {
-      top: "TOP-01 · Crisp Poplin Box Shirt",
-      bottom: "BOT-01 · Double-Pleated Wide Trouser",
-      accents: "ACC-03 Sculpted Cuff · ACC-04 Flat Loafer",
-    },
-    assetKey: "look-01-tailoring",
-    assetPath: "/images/looks/look-01-tailoring.jpg",
+    mediaType: "image",
+    assetKey: "look-01-outerwear",
+    assetPath: "/images/editorial/look-01-outerwear.jpg",
   },
   {
     id: "look-02",
     index: "02",
-    seasonTag: "FLUID SILHOUETTE · 2-STEP CHAIN",
-    title: "Draped Silk Tunic & Column Maxi Skirt",
-    subtitle:
-      "Bias-cut matte satin layered over a compact twill column skirt to preview elongated motion and proportion.",
+    imageSide: "right",
+    category: "tops",
+    seasonTag: "LOOK 02 · ESSENTIAL LAYERING",
+    title: "Crisp Poplin Box Shirt & Wide Wool",
+    editorialCopy:
+      "Concealed-placket optic white cotton poplin balanced against high-rise double-pleated dry-wool trousers and flat black leather loafers for calm, elongated vertical drape.",
+    ctaLabel: "SHOP & TRY GARMENTS →",
     model: {
       body: "athletic",
       hair: "wavy",
       hairColor: "espresso",
       label: "ATHLETIC · WAVY · ESPRESSO",
     },
-    recipe: {
-      top: "TOP-03 · Draped Silk Tunic",
-      bottom: "BOT-02 · Column Maxi Skirt",
-      accents: "ACC-02 Tank Timepiece · ACC-04 Leather Heel",
+    mediaType: "image",
+    assetKey: "look-02-layering",
+    assetPath: "/images/editorial/look-02-layering.jpg",
+  },
+  {
+    id: "look-03",
+    index: "03",
+    imageSide: "left",
+    category: "outerwear",
+    seasonTag: "LOOK 03 · TAILORED TRENCH & MERINO",
+    title: "Belted Gabardine Trench & Fine Merino",
+    editorialCopy:
+      "Water-repellent cotton gabardine cinched cleanly at the waist over second-skin merino rib—calibrated for crisp collar tension, sculptural proportion, and effortless movement.",
+    ctaLabel: "SHOP & TRY THIS LOOK →",
+    model: {
+      body: "curvy",
+      hair: "short",
+      hairColor: "black",
+      label: "CURVY · SHORT · JET BLACK",
     },
-    assetKey: "look-02-column",
-    assetPath: "/images/looks/look-02-column.jpg",
+    mediaType: "video-still",
+    assetKey: "look-03-trench",
+    assetPath: "/videos/tutorial.mp4#t=3.4",
   },
 ];

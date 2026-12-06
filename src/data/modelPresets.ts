@@ -71,7 +71,11 @@ export const HAIR_OPTIONS: { key: HairOptionKey; label: string }[] = [
  * Drop files into public/images/models/<body-hair-color>.jpg when ready
  * and add the key to AVAILABLE_MODEL_ASSETS below.
  */
-export const AVAILABLE_MODEL_ASSETS = new Set<string>([]);
+export const AVAILABLE_MODEL_ASSETS = new Set<string>([
+  "slim-slick-black",
+]);
+
+export const DEFAULT_STUDIO_PREVIEW_PATH = "/images/models/slim-slick-black.jpg";
 
 export function getModelAssetKey(
   body: BodyTypeKey,

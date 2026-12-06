@@ -7,7 +7,6 @@ interface TopNavColumnProps {
   column: MorphColumn;
   isParentMode: boolean;
   isDrawerOpen: boolean;
-  mobileMenuOpen: boolean;
   onHover: () => void;
   onTogglePin: () => void;
   onSelect: (label: string) => void;
@@ -19,7 +18,6 @@ export function TopNavColumn({
   column,
   isParentMode,
   isDrawerOpen,
-  mobileMenuOpen,
   onHover,
   onTogglePin,
   onSelect,
@@ -34,9 +32,7 @@ export function TopNavColumn({
       onMouseEnter={() => {
         if (isParentMode) onHover();
       }}
-      className={`relative w-fit flex-col items-start ${
-        mobileMenuOpen ? "flex" : "hidden md:flex"
-      }`}
+      className="relative hidden w-fit flex-col items-start md:flex"
     >
       {/* Layer 1: Hero Multi-Row List (1:1 scroll-scrubbed upward inside individual masks) */}
       <div
@@ -203,6 +199,57 @@ export function TopNavUtilityColumn({
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+interface MobileNavSheetProps {
+  open: boolean;
+  columns: MorphColumn[];
+  onSelect: (label: string) => void;
+}
+
+export function MobileNavSheet({
+  open,
+  columns,
+  onSelect,
+}: MobileNavSheetProps) {
+  if (!open) return null;
+  return (
+    <div
+      data-mobile-nav-sheet="true"
+      className="fixed inset-x-0 top-0 z-[39] border-b border-[#E5E5E5] bg-white px-5 pt-16 pb-7 text-[#0A0A0A] md:hidden"
+    >
+      <div className="grid grid-cols-2 gap-x-6 gap-y-6">
+        {columns.map((col) => (
+          <div key={col.id} className="space-y-2">
+            <p className="text-[10px] font-semibold tracking-[0.16em] text-[#8A8A8A] uppercase">
+              {col.parentLabel}
+            </p>
+            <div className="flex flex-col items-start gap-1.5">
+              {col.items.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onSelect(label)}
+                  className="text-left text-[11px] tracking-[0.12em] text-[#0A0A0A] uppercase transition-opacity hover:opacity-55"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 border-t border-[#E5E5E5] pt-4">
+        <button
+          type="button"
+          onClick={() => onSelect("SEARCH")}
+          className="text-[11px] font-semibold tracking-[0.14em] text-[#0A0A0A] uppercase transition-opacity hover:opacity-55"
+        >
+          BROWSE ALL PIECES →
+        </button>
       </div>
     </div>
   );

@@ -1,19 +1,14 @@
 "use client";
 
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { KovaWordmark } from "./KovaWordmark";
-import { TopNavColumn, TopNavUtilityColumn } from "./TopNavColumn";
+import { MobileNavSheet, TopNavColumn, TopNavUtilityColumn } from "./TopNavColumn";
 import type { ModelInputMode } from "@/data/modelPresets";
 import {
   MORPH_COLUMNS,
+  SHOP_NAV_ROUTES,
   type DrawerColumnId,
   applyNavTimeline,
   getScrollProgress,
@@ -24,7 +19,10 @@ const useIsomorphicLayoutEffect =
 
 export function TopNav() {
   const pathname = usePathname();
-  const [isParentMode, setIsParentMode] = useState(false);
+  const router = useRouter();
+  const isHome = pathname === "/";
+
+  const [isParentMode, setIsParentMode] = useState(!isHome);
   const [hoveredCol, setHoveredCol] = useState<DrawerColumnId | null>(null);
   const [pinnedCol, setPinnedCol] = useState<DrawerColumnId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,7 +33,7 @@ export function TopNav() {
   const heroItemRefs = useRef<Record<string, (HTMLButtonElement | null)[]>>({});
   const parentBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const rightSearchRef = useRef<HTMLButtonElement | null>(null);
-  const parentModeRef = useRef(false);
+  const parentModeRef = useRef(!isHome);
   const reducedMotionRef = useRef(false);
 
   const activeDrawerCol: DrawerColumnId | null = isParentMode
@@ -62,16 +60,19 @@ export function TopNav() {
     }
   }, []);
 
-  // Pure scroll-position sync: only unfolds above SCRUB_END_Y (zero below-fold recall)
+  // Home (/): 1:1 scroll-scrubbed Hero -> parent bar; Sub-pages: locked compact single-row parent bar
   useIsomorphicLayoutEffect(() => {
     reducedMotionRef.current = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    if (!isHome) {
+      applyTimeline(1);
+      return;
+    }
+
     const syncScroll = () => {
-      const y = window.scrollY;
-      if (y < 56) setMobileMenuOpen(false);
-      applyTimeline(getScrollProgress(y));
+      applyTimeline(getScrollProgress(window.scrollY));
     };
 
     syncScroll();
@@ -88,7 +89,7 @@ export function TopNav() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [applyTimeline]);
+  }, [applyTimeline, isHome]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -105,7 +106,6 @@ export function TopNav() {
         setMobileMenuOpen(false);
       }
     };
-
     const onVaultCount = (e: Event) => {
       const count = (e as CustomEvent<{ count: number }>).detail?.count;
       if (typeof count === "number") setVaultCount(count);
@@ -127,53 +127,73 @@ export function TopNav() {
     setMobileMenuOpen(false);
   }, []);
 
-  const scrollToTop = useCallback(() => {
-    closeDrawers();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [closeDrawers]);
-
-  const scrollToModelSetup = useCallback(
-    (mode: ModelInputMode) => {
-      closeDrawers();
-      window.dispatchEvent(
-        new CustomEvent("kova:model-mode", { detail: { mode } })
-      );
-      const el = document.getElementById("model-setup");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
-    [closeDrawers]
-  );
-
   const openVault = useCallback(() => {
     closeDrawers();
     window.dispatchEvent(new CustomEvent("kova:open-vault"));
   }, [closeDrawers]);
 
+  const navigateModelSetup = useCallback(
+    (mode: ModelInputMode) => {
+      closeDrawers();
+      if (!isHome) {
+        try {
+          sessionStorage.setItem("kova:pending-model-mode", mode);
+        } catch {
+          // Ignore storage restrictions
+        }
+        router.push("/#model-setup");
+        return;
+      }
+      window.dispatchEvent(
+        new CustomEvent("kova:model-mode", { detail: { mode } })
+      );
+      document
+        .getElementById("model-setup")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    [closeDrawers, isHome, router]
+  );
+
   const handleNavClick = useCallback(
     (label: string) => {
+      const shopRoute = SHOP_NAV_ROUTES[label];
+      if (shopRoute) {
+        closeDrawers();
+        router.push(shopRoute);
+        return;
+      }
+
       if (label === "MODELS" || label === "STUDIO") {
-        scrollToModelSetup("presets");
+        navigateModelSetup("presets");
+      } else if (label === "UPLOAD") {
+        navigateModelSetup("upload");
       } else if (label === "LOOKBOOK") {
         closeDrawers();
-        document.getElementById("curated-looks")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      } else if (label === "UPLOAD") {
-        scrollToModelSetup("upload");
+        if (isHome) {
+          document
+            .getElementById("curated-looks")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          router.push("/#curated-looks");
+        }
       } else if (label === "TUTORIAL") {
-        scrollToTop();
+        closeDrawers();
+        if (isHome) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          router.push("/");
+        }
       } else if (label === "ABOUT") {
         closeDrawers();
-        document.getElementById("privacy-notice")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+        window.dispatchEvent(new CustomEvent("kova:open-privacy"));
+      } else if (label === "SEARCH") {
+        closeDrawers();
+        router.push("/shop");
       } else {
         closeDrawers();
       }
     },
-    [closeDrawers, scrollToModelSetup, scrollToTop]
+    [closeDrawers, isHome, navigateModelSetup, router]
   );
 
   return (
@@ -191,17 +211,24 @@ export function TopNav() {
         style={{
           clipPath: isCurtainOpen ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)",
         }}
-        className={`fixed inset-x-0 top-0 z-[39] h-[148px] border-b border-[#E5E5E5] bg-white motion-reduce:transition-none ${
+        className={`fixed inset-x-0 top-0 z-[39] hidden h-[148px] border-b border-[#E5E5E5] bg-white motion-reduce:transition-none md:block ${
           isCurtainOpen
             ? "pointer-events-auto transition-[clip-path] duration-[380ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
             : "pointer-events-none transition-[clip-path] delay-[40ms] duration-[300ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
         }`}
       />
 
+      {/* Dedicated mobile index sheet (< 768px) */}
+      <MobileNavSheet
+        open={mobileMenuOpen}
+        columns={MORPH_COLUMNS}
+        onSelect={handleNavClick}
+      />
+
       <header
         ref={headerRef}
         aria-label="Primary navigation"
-        data-nav-state="expanded"
+        data-nav-state={isParentMode ? "collapsed" : "expanded"}
         className="pointer-events-none fixed inset-x-0 top-0 z-40 px-5 pt-4 pb-4 text-white mix-blend-difference md:px-7 md:pt-5"
       >
         <div className="grid grid-cols-2 items-start gap-y-4 md:grid-cols-6">
@@ -211,7 +238,7 @@ export function TopNav() {
               href="/"
               onClick={(e) => {
                 closeDrawers();
-                if (pathname === "/") {
+                if (isHome) {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }
@@ -231,7 +258,6 @@ export function TopNav() {
               column={col}
               isParentMode={isParentMode}
               isDrawerOpen={activeDrawerCol === col.id}
-              mobileMenuOpen={mobileMenuOpen}
               onHover={() => setHoveredCol(col.id)}
               onTogglePin={() =>
                 setPinnedCol((prev) => (prev === col.id ? null : col.id))

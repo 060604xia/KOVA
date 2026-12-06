@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   AVAILABLE_MODEL_ASSETS,
   BodyTypeKey,
+  DEFAULT_STUDIO_PREVIEW_PATH,
   FilterDimensionKey,
   HAIR_COLOR_OPTIONS,
   HAIR_OPTIONS,
@@ -235,7 +236,7 @@ export function ModelSetupSection() {
               <h2
                 id="model-setup-heading"
                 tabIndex={-1}
-                className="font-sans text-[32px] leading-[1.02] font-bold tracking-[-0.035em] text-[#0A0A0A] uppercase focus:outline-none md:text-[42px]"
+                className="font-sans text-[26px] leading-[1.04] font-bold tracking-[-0.035em] text-[#0A0A0A] uppercase focus:outline-none sm:text-[32px] md:text-[42px] md:leading-[1.02]"
               >
                 {mode === "presets" ? (
                   <>
@@ -509,27 +510,18 @@ export function ModelSetupSection() {
                     className="h-full w-full object-cover object-top transition-opacity duration-200 ease-out"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col justify-between p-6">
-                    <div className="flex items-center justify-between text-[9px] tracking-[0.18em] text-[#8A8A8A] uppercase">
-                      <span>MODEL {activePreset.index}</span>
-                      <span>3 : 4 FULL-BODY</span>
-                    </div>
-
-                    <div className="flex flex-col items-center justify-center text-center">
-                      <p className="font-serif text-[24px] font-light text-[#0A0A0A]">
-                        {activePreset.label} · {activeHairLabel}
-                      </p>
-                      <p className="mt-2 text-[10px] tracking-[0.18em] text-[#737373] uppercase">
+                  <div className="relative h-full w-full">
+                    <img
+                      src={DEFAULT_STUDIO_PREVIEW_PATH}
+                      alt={`${activePreset.label} base studio preview — ${activeHairLabel} / ${activeColorObj.label}`}
+                      className="h-full w-full object-cover object-top opacity-92 transition-opacity duration-200 ease-out"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-white/85 px-4 py-2 text-[10px] tracking-[0.14em] text-[#525252] uppercase">
+                      <span>
+                        {activePreset.label} · {activeHairLabel} ·{" "}
                         {activeColorObj.label}
-                      </p>
-                      <p className="mt-5 text-[9px] tracking-[0.14em] text-[#A3A3A3]">
-                        {mainImageSrc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[9px] tracking-[0.16em] text-[#8A8A8A] uppercase">
-                      <span>{activePreset.heightRef}</span>
-                      <span>{activePreset.proportionRef}</span>
+                      </span>
+                      <span className="text-[#8A8A8A]">BASE PREVIEW</span>
                     </div>
                   </div>
                 )}

@@ -40,6 +40,16 @@ export const MORPH_COLUMNS: MorphColumn[] = [
 export const SCRUB_START_Y = 56;
 export const SCRUB_END_Y = 340;
 
+export const SHOP_NAV_ROUTES: Record<string, string> = {
+  OUTERWEAR: "/shop?category=outerwear",
+  TOPS: "/shop?category=tops",
+  BOTTOMS: "/shop?category=bottoms",
+  HEADWEAR: "/shop?category=accessories&slot=headwear",
+  TIMEPIECE: "/shop?category=accessories&slot=timepiece",
+  JEWELRY: "/shop?category=accessories&slot=jewelry",
+  FOOTWEAR: "/shop?category=accessories&slot=footwear",
+};
+
 export function clamp01(value: number): number {
   return value < 0 ? 0 : value > 1 ? 1 : value;
 }
